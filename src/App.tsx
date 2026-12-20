@@ -1027,10 +1027,10 @@ export default function App() {
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.4 }}
-                className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[var(--border)] bg-[var(--bg-elevated)] font-mono-meta text-xs text-[var(--ink-secondary)]"
+                className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-2xl sm:rounded-full border border-[var(--border)] bg-[var(--bg-elevated)] font-mono-meta text-xs text-[var(--ink-secondary)] leading-snug"
               >
-                <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                Open to Software &amp; IT internships · Khulna, BD
+                <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
+                <span>Open to Software &amp; IT (Part-time / Full-time) · Onsite in Khulna &amp; Remote Worldwide</span>
               </motion.div>
 
               <motion.h1
@@ -1557,7 +1557,7 @@ export default function App() {
             eyebrow="06 / Contact"
             title="Let's get in"
             accentWord="touch."
-            description="Looking for an entry-level or internship opportunity in software or IT. Reach out anytime."
+            description="Open to part-time and full-time software or IT opportunities — onsite in Khulna, BD or remote worldwide. Reach out anytime."
           />
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
