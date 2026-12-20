@@ -737,7 +737,7 @@ const projectsData = [
     fullDescription: "The Smart Prepaid Electricity Meter Information System (SPEMIS) is a comprehensive desktop application built with Java Swing and MySQL. It addresses the need for automated electricity meter management, allowing utility companies to handle customer accounts, meter readings, billing, and recharge operations efficiently. The system features role-based access control (admin/customer), real-time meter reading synchronization, automated bill generation based on consumption slabs, secure recharge voucher system, and a user-friendly dashboard with consumption analytics. This project strengthened my skills in database normalization, JDBC connection pooling, Swing UI design patterns, and multi-threaded application architecture.",
     tags: ["Java", "MySQL", "Swing", "JDBC", "Database Design", "MVC Pattern"],
     status: "completed",
-    year: "2020 – 2021",
+    year: "Fall 2026",
     gradient: "bg-gradient-to-bl from-indigo-500 to-purple-500",
     githubUrl: "https://github.com/mdjisanahamedabdullah/spemis",
     liveUrl: null,
