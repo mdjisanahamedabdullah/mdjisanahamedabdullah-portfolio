@@ -8,7 +8,7 @@ import {
   Menu, X, ChevronRight, Download, ArrowUpRight,
   Server, BookOpen, Users, Cpu, Star, Send, Sparkles, Globe,
   Sun, Moon, Eye, EyeOff, Maximize, Minimize, Check, AlertCircle,
-  Loader2, Copy, ExternalLink
+  Loader2, Copy, ExternalLink, Database
 } from 'lucide-react';
 import * as THREE from 'three';
 import { PDFDownloadLink } from '@react-pdf/renderer';
@@ -69,51 +69,6 @@ const WhatsAppIcon = () => (
 
 extend({ Text, Center });
 
-// Floating Geometric Shapes Background (Optimized)
-function FloatingShapes() {
-  const group = useRef<THREE.Group>(null);
-
-  useFrame((_, delta) => {
-    if (group.current) {
-      group.current.rotation.y += delta * 0.03;
-      group.current.rotation.x += delta * 0.015;
-    }
-  });
-
-  return (
-    <group ref={group}>
-      <ambientLight intensity={0.4} />
-      <pointLight position={[10, 10, 10]} intensity={1.5} color="#6366f1" />
-      <pointLight position={[-10, -10, -10]} intensity={1.2} color="#a855f7" />
-      
-      {Array.from({ length: 4 }).map((_, i) => (
-        <mesh
-          key={i}
-          position={[
-            (i === 0 ? -3 : i === 1 ? 3 : i === 2 ? -2 : 2.5),
-            (i === 0 ? 2 : i === 1 ? -1.5 : i === 2 ? -2 : 1.5),
-            (i % 2 === 0 ? -4 : -6)
-          ]}
-          scale={0.9}
-        >
-          {i % 2 === 0 ? (
-            <torusGeometry args={[0.9, 0.25, 12, 24]} />
-          ) : (
-            <octahedronGeometry args={[0.9, 0]} />
-          )}
-          <meshStandardMaterial
-            color={i % 2 === 0 ? "#6366f1" : "#a855f7"}
-            metalness={0.2}
-            roughness={0.4}
-            transparent
-            opacity={0.2}
-          />
-        </mesh>
-      ))}
-    </group>
-  );
-}
-
 // Hero 3D Scene (Optimized)
 function HeroScene() {
   const sphereRef = useRef<THREE.Mesh>(null);
@@ -146,80 +101,95 @@ function HeroScene() {
   );
 }
 
-// Skills Orbit Visualization
+// Skills Orbit Visualization (Clean)
 function SkillsOrbit({ skills, isDark }) {
-  const groupRef = useRef<THREE.Group>(null);
-  const spheres = useRef<THREE.Mesh[]>([]);
+  const containerSize = 288;
+  const center = containerSize / 2; // 144
+  const orbitRadius = 108;
   
-  useFrame((state, delta) => {
-    if (groupRef.current) {
-      groupRef.current.rotation.y += delta * 0.15;
-      groupRef.current.rotation.x = Math.sin(state.clock.getElapsedTime() * 0.2) * 0.2;
-    }
-    spheres.current.forEach((sphere, i) => {
-      if (sphere) {
-        sphere.rotation.y += delta * (0.5 + i * 0.1);
-        const time = state.clock.getElapsedTime() + i * 2;
-        sphere.scale.setScalar(1 + Math.sin(time) * 0.1);
-      }
-    });
-  });
-
-  const radius = 3.5;
-  const positions = skills.map((_, i) => {
-    const angle = (i / skills.length) * Math.PI * 2;
-    const yAngle = (i % 2 === 0 ? 0.5 : -0.5);
-    return [
-      Math.cos(angle) * radius,
-      Math.sin(angle) * radius * 0.3 + yAngle,
-      Math.sin(angle) * radius
-    ];
-  });
-
   return (
-    <group ref={groupRef}>
-      <ambientLight intensity={0.6} />
-      <pointLight position={[0, 5, 0]} intensity={2} color={isDark ? "#6366f1" : "#4f46e5" } />
-      
-      {skills.map((skill, i) => (
-        <mesh
-          key={skill.name}
-          ref={(el) => spheres.current[i] = el}
-          position={positions[i]}
-          scale={1.2}
-          onClick={() => toast.success(`${skill.name}: ${skill.level}`, { icon: '✨' })}
-          style={{ cursor: 'pointer' }}
-        >
-          <sphereGeometry args={[0.5, 32, 32]} />
-          <meshPhysicalMaterial
-            color={isDark ? "#1e293b" : "#f1f5f9"}
-            metalness={0.1}
-            roughness={0.2}
-            transmission={0.4}
-            thickness={0.5}
-            ior={1.5}
-            transparent
-            opacity={0.9}
-            side={THREE.DoubleSide}
-          />
-        </mesh>
-      ))}
-      
-      {/* Connecting lines */}
-      <line
-        geometry={new THREE.BufferGeometry().setFromPoints(
-          skills.flatMap((_, i) => [
-            new THREE.Vector3(0, 0, 0),
-            new THREE.Vector3(positions[i][0], positions[i][1], positions[i][2])
-          ])
-        )}
-        material={new THREE.LineBasicMaterial({ 
-          color: isDark ? "#6366f1" : "#4f46e5", 
-          transparent: true, 
-          opacity: 0.2 
-        })}
+    <div className="relative" style={{ width: containerSize, height: containerSize, margin: '0 auto' }}>      
+      {/* Center glow */}
+      <motion.div
+        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 rounded-full blur-xl opacity-40"
+        style={{ background: isDark ? '#6366f1' : '#4f46e5' }}
+        animate={{ scale: [1, 1.1, 1] }}
+        transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
       />
-    </group>
+      
+      {/* Outer ring */}
+      <motion.div
+        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-72 h-72 rounded-full border border-dashed opacity-20"
+        style={{ borderColor: isDark ? '#6366f1' : '#4f46e5' }}
+        animate={{ rotate: 360 }}
+        transition={{ duration: 30, repeat: Infinity, ease: 'linear' }}
+      />
+      
+      {/* Skill spheres */}
+      {skills.map((skill, i) => {
+        const angle = (i / skills.length) * Math.PI * 2;
+        const x = Math.cos(angle) * orbitRadius;
+        const y = Math.sin(angle) * orbitRadius * 0.3 + (i % 2 === 0 ? 24 : -24);
+        
+        // Convert to percentage for left/top positioning
+        const leftPct = 50 + (x / center) * 50;
+        const topPct = 50 + (y / center) * 50;
+        
+        return (
+          <motion.div
+            key={skill.name}
+            className="absolute w-16 h-16 rounded-full flex items-center justify-center cursor-pointer"
+            style={{ 
+              left: `${leftPct}%`,
+              top: `${topPct}%`,
+              transform: 'translate(-50%, -50%)',
+              background: `linear-gradient(135deg, ${isDark ? '#6366f1' : '#4f46e5'}, ${isDark ? '#a855f7' : '#ec4899'})`,
+              boxShadow: isDark 
+                ? '0 0 30px rgba(99, 102, 241, 0.5), inset 0 2px 4px rgba(255,255,255,0.1)'
+                : '0 0 30px rgba(79, 70, 229, 0.5), inset 0 2px 4px rgba(255,255,255,0.1)'
+            }}
+            initial={{ opacity: 0, scale: 0 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.5, delay: i * 0.1, type: 'spring', stiffness: 100 }}
+            whileHover={{ scale: 1.15, y: -4 }}
+            whileTap={{ scale: 0.95 }}
+            onClick={() => toast.success(`${skill.name}: ${skill.level}`, { icon: '✨' })}
+          >
+            <span className="text-xs font-bold text-white text-center px-2 leading-tight" style={{ textShadow: '0 1px 2px rgba(0,0,0,0.3)' }}>
+              {skill.name}
+            </span>
+            <motion.div
+              className="absolute inset-0 rounded-full opacity-30"
+              style={{ background: `linear-gradient(135deg, ${isDark ? '#6366f1' : '#4f46e5'}, ${isDark ? '#a855f7' : '#ec4899'})` }}
+              animate={{ scale: [1, 1.3, 1], opacity: [0.3, 0.1, 0.3] }}
+              transition={{ duration: 2, repeat: Infinity, delay: i * 0.3 }}
+            />
+          </motion.div>
+        );
+      })}
+      
+      {/* Connecting lines - SVG */}
+      <svg className="absolute inset-0" viewBox={`0 0 ${containerSize} ${containerSize}`} preserveAspectRatio="none" style={{ pointerEvents: 'none' }}>
+        {skills.map((_, i) => {
+          const angle = (i / skills.length) * Math.PI * 2;
+          const x = center + Math.cos(angle) * orbitRadius;
+          const y = center + Math.sin(angle) * orbitRadius * 0.3 + (i % 2 === 0 ? 24 : -24);
+          return (
+            <line
+              key={i}
+              x1={center}
+              y1={center}
+              x2={x}
+              y2={y}
+              stroke={isDark ? '#6366f1' : '#4f46e5'}
+              strokeWidth={1}
+              strokeDasharray="4,4"
+              opacity={0.2}
+            />
+          );
+        })}
+      </svg>
+    </div>
   );
 }
 
@@ -232,8 +202,7 @@ function BackgroundCanvas({ mousePosition, isDark }) {
       gl={{ antialias: true, alpha: true, preserveDrawingBuffer: false }}
     >
       <color attach="background" args={[isDark ? "#020617" : "#f8fafc"]} />
-      <FloatingShapes mousePosition={mousePosition} />
-      <Stars radius={100} depth={50} count={2000} factor={4} saturation={0} opacity={0.6} color={isDark ? "#64748b" : "#94a3b8"} />
+      <Stars radius={100} depth={50} count={1500} factor={4} saturation={0} opacity={0.4} color={isDark ? "#64748b" : "#94a3b8"} />
     </Canvas>
   );
 }
@@ -253,14 +222,9 @@ function HeroCanvas({ mousePosition }) {
 
 function SkillsCanvas({ skills, isDark }) {
   return (
-    <Canvas 
-      camera={{ position: [0, 0, 8], fov: 45 }}
-      style={{ width: '100%', height: '100%', minHeight: '400px' }}
-      gl={{ antialias: true, alpha: true }}
-    >
-      <color attach="background" args={["transparent"]} />
+    <div className="w-full h-full min-h-[400px] flex items-center justify-center">
       <SkillsOrbit skills={skills} isDark={isDark} />
-    </Canvas>
+    </div>
   );
 }
 
@@ -782,11 +746,11 @@ const projectsData = [
   {
     id: 2,
     title: "Blood Donation Management System",
-    description: "Building a comprehensive system featuring database schema design, secure login, donor list management with blood group filtering and search functionality, and interactive user interface. Currently in active development.",
-    fullDescription: "The Blood Donation Management System is an ongoing project aimed at streamlining the blood donation process for hospitals and blood banks. The system features a robust MySQL database schema with normalized tables for donors, blood inventory, requests, and donation history. Key functionalities include donor registration with eligibility tracking, blood group-based search and filtering, automated compatibility matching, appointment scheduling, inventory management with expiry tracking, and emergency request broadcasting. The frontend is being developed with Java Swing, incorporating modern UI patterns and real-time data updates. This project demonstrates my ability to design scalable database systems and build user-centric applications for healthcare.",
+    description: "Built a comprehensive system featuring database schema design, secure login, donor list management with blood group filtering and search functionality, and an interactive user interface. Built as a course project in a team of 2.",
+    fullDescription: "The Blood Donation Management System is a completed desktop application aimed at streamlining the blood donation process for hospitals and blood banks. The system features a robust MySQL database schema with normalized tables for donors, blood inventory, requests, and donation history. Key functionalities include donor registration with eligibility tracking, blood group-based search and filtering, automated compatibility matching, appointment scheduling, inventory management with expiry tracking, and emergency request broadcasting. The frontend is built with Java Swing, incorporating modern UI patterns and real-time data updates. This project demonstrates my ability to design scalable database systems and build user-centric applications for healthcare.",
     tags: ["Java", "MySQL", "Swing", "System Design", "Search Algorithms", "Healthcare IT"],
-    status: "in-progress",
-    year: "Fall 2026 – Present",
+    status: "completed",
+    year: "Fall 2026",
     gradient: "bg-gradient-to-bl from-purple-500 to-pink-500",
     githubUrl: "https://github.com/mdjisanahamedabdullah/bdms",
     liveUrl: null,
@@ -998,14 +962,13 @@ export default function App() {
 
           <div className="lg:col-span-5 relative">
             <div className="relative mx-auto w-80 h-80 sm:w-96 sm:h-96 rounded-3xl glass-panel p-4 flex items-center justify-center shadow-2xl border border-indigo-500/30 group">
-              <HeroCanvas />
               <div className="absolute inset-0 bg-gradient-to-tr from-indigo-500/10 via-purple-500/10 to-pink-500/10 rounded-3xl blur-xl group-hover:blur-2xl transition-all pointer-events-none" />
               
               <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
                 <motion.img 
                   src="/headshot.jpg" 
                   alt="Md. Jisan Ahamed"
-                  className="w-48 h-48 sm:w-56 sm:h-56 rounded-2xl object-cover border-4 border-slate-800/50 shadow-2xl"
+                  className="w-56 h-56 sm:w-64 sm:h-64 rounded-2xl object-cover border-4 border-slate-700/50 shadow-2xl"
                   initial={{ opacity: 0, scale: 0.9 }}
                   animate={{ opacity: 1, scale: 1 }}
                   transition={{ duration: 0.8, delay: 0.3 }}
@@ -1095,8 +1058,22 @@ export default function App() {
               transition={{ duration: 0.5, delay: 0.3 }}
             >
               <div className="aspect-square max-w-md mx-auto rounded-3xl glass-panel p-1">
-                <div className="w-full h-full rounded-2xl bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 flex items-center justify-center">
-                  <Code size={64} className="text-indigo-500/50" />
+                <div className="w-full h-full rounded-2xl bg-gradient-to-br from-slate-900 via-indigo-900/30 to-slate-900 flex items-center justify-center relative overflow-hidden">
+                  <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-from)_0%,_transparent_70%)] from-indigo-500/10 to-transparent" />
+                  <div className="relative flex flex-col items-center gap-4">
+                    <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-indigo-600 via-purple-600 to-pink-500 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+                      <Code size={28} className="text-white" />
+                    </div>
+                    <div className="text-center">
+                      <div className="text-3xl font-extrabold text-white">Code</div>
+                      <div className="text-sm text-slate-400">with Purpose</div>
+                    </div>
+                    <div className="flex items-center gap-6 text-xs text-slate-500">
+                      <span className="flex items-center gap-1"><Cpu size={12} /> C/C++</span>
+                      <span className="flex items-center gap-1"><Database size={12} /> MySQL</span>
+                      <span className="flex items-center gap-1"><Server size={12} /> Java</span>
+                    </div>
+                  </div>
                 </div>
               </div>
               <motion.div 
