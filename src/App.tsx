@@ -904,8 +904,8 @@ export default function App() {
       >
         <div className="max-w-6xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
           <a href="#top" className="flex items-center gap-2.5 group shrink-0">
-            <span className="w-8 h-8 rounded-lg bg-[var(--ink)] text-[var(--bg)] font-mono-meta text-xs font-semibold flex items-center justify-center group-hover:bg-[var(--accent)] group-hover:text-white transition-colors">
-              JA
+            <span className="h-8 px-2 rounded-lg bg-[var(--ink)] text-[var(--bg)] font-mono-meta text-xs font-semibold flex items-center justify-center group-hover:bg-[var(--accent)] group-hover:text-white transition-colors">
+              MJA
             </span>
             <span className="font-semibold text-sm sm:text-[15px] tracking-tight text-[var(--ink)]">
               Md. Jisan Ahamed
@@ -1043,7 +1043,7 @@ export default function App() {
                 <span className="font-serif-display italic font-normal text-[var(--accent)] text-[1.12em]">
                   reliable
                 </span>{' '}
-                Java &amp; MySQL systems.
+                websites &amp; software systems.
               </motion.h1>
 
               <motion.p
